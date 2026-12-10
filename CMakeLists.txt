@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.20)
+project(BombaPatchNative LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_FLAGS_RELEASE "-O1 -DNDEBUG -msse4.1")
+add_compile_options(-msse4.1)
+
+set(PS2X_BUILD_RECOMP OFF CACHE BOOL "" FORCE)
+set(PS2X_BUILD_ANALYZER OFF CACHE BOOL "" FORCE)
+set(PS2X_BUILD_STUDIO OFF CACHE BOOL "" FORCE)
+set(PS2X_BUILD_TEST OFF CACHE BOOL "" FORCE)
+set(PS2X_BUILD_RUNTIME ON CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_DEBUG_UI OFF CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_FFMPEG ON CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_LTO OFF CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_AGRESSIVE_LOGS OFF CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_RUNTIME_LOGS ON CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_RUNNER_UNITY_BUILD ON CACHE BOOL "" FORCE)
+set(PS2X_ENABLE_RUNNER_PCH ON CACHE BOOL "" FORCE)
+# Optional: point at a local raylib checkout to build offline.
+# Leave empty to let FetchContent clone raylib 5.5 from GitHub.
+set(FETCHCONTENT_SOURCE_DIR_RAYLIB "" CACHE PATH "Local raylib source tree (optional)")
+
+add_subdirectory(engine/ps2xIOP iop)
+add_subdirectory(engine/ps2xRuntime runtime)

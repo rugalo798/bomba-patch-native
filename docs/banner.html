@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1600px;
+    height: 640px;
+    overflow: hidden;
+    background: #06070a;
+    color: #f4f6f2;
+    font-family: "Inter", "Inter Display", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .stage {
+    position: relative;
+    width: 1600px;
+    height: 640px;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 78% 18%, rgba(198, 242, 78, 0.13), transparent 65%),
+      radial-gradient(760px 480px at 8% 100%, rgba(58, 108, 255, 0.12), transparent 70%),
+      #06070a;
+  }
+  .grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(1200px 700px at 60% 40%, #000 20%, transparent 78%);
+  }
+  .edge {
+    position: absolute;
+    left: 64px; right: 64px; top: 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #c6f24e; color: #06070a;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 15px; letter-spacing: -0.02em;
+  }
+  .repo {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 14px; letter-spacing: 0.04em; color: #cfd6cc;
+  }
+  .repo b { color: #f4f6f2; font-weight: 600; }
+  .meta {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11px; letter-spacing: 0.16em; color: #8b938a;
+    text-transform: uppercase;
+  }
+  .meta span { color: #c6f24e; }
+  main {
+    position: absolute;
+    left: 64px; top: 132px;
+    width: 800px;
+  }
+  .eyebrow {
+    display: flex; align-items: center; gap: 12px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 12px; letter-spacing: 0.22em; color: #9aa39a;
+    text-transform: uppercase; margin-bottom: 26px;
+  }
+  .eyebrow::before {
+    content: ""; width: 22px; height: 2px; background: #c6f24e;
+  }
+  h1 {
+    margin: 0;
+    font-size: 102px;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    font-weight: 800;
+  }
+  h1 .stroke {
+    color: transparent;
+    -webkit-text-stroke: 2px #c6f24e;
+    letter-spacing: -0.035em;
+  }
+  .sub {
+    margin: 24px 0 0;
+    max-width: 660px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #a9b2a8;
+    font-weight: 400;
+  }
+  .sub b { color: #e8ecE4; font-weight: 600; }
+  .bar {
+    margin-top: 34px;
+    width: 660px;
+  }
+  .bar-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 11px; letter-spacing: 0.18em; color: #8f988e;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .bar-head strong {
+    font-family: "Inter", sans-serif;
+    font-size: 38px; line-height: 1; color: #f4f6f2;
+    letter-spacing: -0.04em; font-weight: 700;
+  }
+  .bar-head strong em {
+    font-style: normal; font-size: 16px; color: #c6f24e;
+    letter-spacing: 0; margin-left: 4px;
+  }
+  .track {
+    height: 6px; width: 100%;
+    background: rgba(255,255,255,0.10);
+    border-radius: 999px; overflow: hidden;
+  }
+  .fill {
+    height: 100%; width: 42%;
+    background: linear-gradient(90deg, #8fbf2f, #c6f24e);
+    border-radius: 999px;
+  }
+  .chips {
+    display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap;
+  }
+  .chip {
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 10.5px; letter-spacing: 0.08em;
+    color: #b7c0b4;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.03);
+    padding: 7px 10px; border-radius: 6px;
+    text-transform: uppercase;
+  }
+  .chip i {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; margin-right: 7px; vertical-align: 1px;
+  }
+  .ok i { background: #c6f24e; }
+  .warn i { background: #f2c14e; }
+  .bad i { background: #f26d6d; }
+  .screen-wrap {
+    position: absolute;
+    right: 66px; top: 92px;
+    width: 540px;
+  }
+  .glow {
+    position: absolute; inset: -46px -40px -60px -40px;
+    background: radial-gradient(ellipse at 50% 45%, rgba(198,242,78,0.16), transparent 68%);
+    filter: blur(6px);
+  }
+  .screen {
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    background: #0b0d10;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 2px 0 rgba(255,255,255,0.05) inset;
+    overflow: hidden;
+    transform: rotate(-1.1deg);
+  }
+  .screen-bar {
+    height: 34px;
+    display: flex; align-items: center; gap: 7px;
+    padding: 0 13px;
+    background: #111418;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .screen-bar span.dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #2c3238;
+  }
+  .screen-bar .label {
+    margin-left: 8px;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 10px; letter-spacing: 0.1em; color: #6f777c;
+  }
+  .screen img {
+    display: block;
+    width: 538px;
+    height: auto;
+    image-rendering: pixelated;
+    filter: saturate(0.9) contrast(1.02);
+  }
+  .caption {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 14px 4px 0;
+    font-family: "DejaVu Sans Mono", monospace;
+    font-size: 10.5px; letter-spacing: 0.12em; color: #7d857c;
+    text-transform: uppercase;
+  }
+  .caption b { color: #c6f24e; font-weight: 400; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="grid"></div>
+
+  <div class="edge">
+    <div class="brand">
+      <div class="mark">BP</div>
+      <div class="repo"><b>bomba-patch-native</b> / linux-x86_64</div>
+    </div>
+    <div class="meta">recompilação estática · <span>build em andamento</span></div>
+  </div>
+
+  <main>
+    <div class="eyebrow">PS2 → C++ → Linux nativo · sem emulador</div>
+    <h1>BOMBA PATCH<br><span class="stroke">NATIVE</span></h1>
+    <p class="sub">
+      O código original de <b>PES 6</b> traduzido de MIPS R5900 para C++,
+      rodando contra um runtime PS2 próprio com <b>raylib</b>.
+      Sem remake, sem HLE de gameplay — só o jogo de verdade.
+    </p>
+
+    <div class="bar">
+      <div class="bar-head">
+        <span>progresso do port</span>
+        <strong>42<em>%</em></strong>
+      </div>
+      <div class="track"><div class="fill"></div></div>
+      <div class="chips">
+        <span class="chip ok"><i></i>boot EE/IOP</span>
+        <span class="chip ok"><i></i>kernel + DMA</span>
+        <span class="chip ok"><i></i>raster GS</span>
+        <span class="chip warn"><i></i>ipu / PSS</span>
+        <span class="chip bad"><i></i>texturas CLUT</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="screen-wrap">
+    <div class="glow"></div>
+    <div class="screen">
+      <div class="screen-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="label">ps2EntryRunner — 512 × 448</span>
+      </div>
+      <img src="screenshots/memory-card.png" alt="Frame atual do jogo rodando no runtime nativo">
+    </div>
+    <div class="caption">
+      <span>memory card · frame 552 · SLPM_663.74</span>
+      <b>fontes em investigação</b>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+build/
+build-*/
+out/
+out-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+_deps/
+compile_commands.json
+
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.gch
+*.pch
+
+# ---------------------------------------------------------------------------
+# Recompilation workspace / generated analysis
+# (regenerate from your own copy of the game)
+# ---------------------------------------------------------------------------
+recomp/
+ghidra/
+*.toml.bak
+
+# ---------------------------------------------------------------------------
+# Game data and console firmware - NEVER commit these
+# ---------------------------------------------------------------------------
+*.iso
+*.ISO
+*.bin
+*.BIN
+*.elf
+*.ELF
+*.PSS
+*.pss
+*.AFS
+*.afs
+*.IRX
+*.irx
+*.IMG
+*.img
+SLPM_*
+SLUS_*
+SLES_*
+SCPS_*
+SCUS_*
+bios/
+iso/
+game/
+assets/game/
+
+# ---------------------------------------------------------------------------
+# Runtime artifacts
+# ---------------------------------------------------------------------------
+*.log
+*.ppm
+*.raw
+*.wav
+*.mp3
+*.mp4
+screenshots/local/
+
+# ---------------------------------------------------------------------------
+# Editors / OS
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# Proprietary Vita GL modules (not needed for the Linux port)
+engine/ps2xRuntime/vita/module/

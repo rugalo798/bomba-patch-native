@@ -1,0 +1,12 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Winning Eleven 10 — Super Bomba Patch 2026",
+  "system": "PS2",
+  "type": "recomp",
+  "toolchain": "PS2Recomp",
+  "status": "in-progress",
+  "original": {
+    "region": "Japan",
+    "serial": "SLPM-66374"
+  }
+}

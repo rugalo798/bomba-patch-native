@@ -1,0 +1,29 @@
+Bomba Patch Native
+Copyright (C) 2026 rugalo798 and contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+This project is based on PS2Recomp by ran-j and contributors:
+https://github.com/ran-j/PS2Recomp
+
+The runtime and tooling were modified starting in December 2026 for the
+Bomba Patch Native port (GS CPU backend, IPU, CDVD streaming, kernel
+fixes, runner integration and Linux/raylib host layer). See the README
+for details.
+
+The original game code, assets, trademarks and the Bomba Patch itself
+remain the property of their respective owners. No game files are
+distributed with this project.
