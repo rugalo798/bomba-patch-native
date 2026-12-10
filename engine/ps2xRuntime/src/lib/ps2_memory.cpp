@@ -1852,6 +1852,12 @@ bool PS2Memory::tryStartIpuDma(uint32_t channelBase, uint32_t chcr)
     if (channelBase == kFromIpu)
     {
         // Real IPU output trails the CPU, so games re-arm fromIPU before any data moves; drain lazily.
+        if (std::getenv("PS2X_IPU_DMA_LOG") != nullptr)
+        {
+            std::fprintf(stderr, "[ipu-dma] start fromIPU chcr=0x%x madr=0x%x qwc=0x%x out=%zu\n",
+                         chcr, m_ioRegisters[kFromIpu + 0x10u], m_ioRegisters[kFromIpu + 0x20u],
+                         m_ipu.outputBytes());
+        }
         return true;
     }
     if (channelBase != kToIpu)
@@ -1860,6 +1866,11 @@ bool PS2Memory::tryStartIpuDma(uint32_t channelBase, uint32_t chcr)
     // The channel stays live: the IPU pulls quadwords as its FIFO drains (see pullToIpu).
     m_toIpuLastTag = false;
     m_ipu.inputAvailable();
+    if (std::getenv("PS2X_IPU_DMA_LOG") != nullptr)
+    {
+        std::fprintf(stderr, "[ipu-dma] start toIPU chcr=0x%x madr=0x%x qwc=0x%x\n",
+                     chcr, m_ioRegisters[kToIpu + 0x10u], m_ioRegisters[kToIpu + 0x20u]);
+    }
     return true;
 }
 
@@ -1983,6 +1994,15 @@ void PS2Memory::serviceIpuDma()
         return;
     uint32_t &madr = m_ioRegisters[kFromIpu + 0x10u];
     uint32_t &qwc = m_ioRegisters[kFromIpu + 0x20u];
+    if (std::getenv("PS2X_IPU_DMA_LOG") != nullptr)
+    {
+        static uint32_t s_serviceTrace = 0u;
+        if (s_serviceTrace++ < 120u)
+        {
+            std::fprintf(stderr, "[ipu-dma] service fromIPU chcr=0x%x madr=0x%x qwc=0x%x out=%zu\n",
+                         chcr, madr, qwc, m_ipu.outputBytes());
+        }
+    }
     // fromIPU stays active until the decoder has produced the requested quadwords.
     uint32_t drainedTo = 0u;
     while ((qwc & 0xFFFFu) != 0u && m_ipu.outputBytes() >= 16u)

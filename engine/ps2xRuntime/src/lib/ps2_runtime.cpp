@@ -622,6 +622,33 @@ static void UploadFrame(Texture2D &tex, PS2Runtime *rt, uint32_t &outWidth, uint
             }
         }
     }
+    // PS2X_PC_WATCH=1 samples the running EE thread every two guest vblanks.
+    // Useful when the GS goes idle and the game appears to hang inside a decode
+    // or streaming loop: the PC points at the function that is still spinning.
+    static const bool s_pcWatch = std::getenv("PS2X_PC_WATCH") != nullptr;
+    if (s_pcWatch)
+    {
+        static uint64_t s_lastPcTick = 0u;
+        static uint32_t s_pcLines = 0u;
+        if (currentTick >= s_lastPcTick + 120u && s_pcLines < 60u)
+        {
+            s_lastPcTick = currentTick;
+            ++s_pcLines;
+            const EeKernelSnapshot snap = rt->eeScheduler().snapshot();
+            std::fprintf(stderr, "[pc-watch] tick=%llu running=%d\n",
+                         static_cast<unsigned long long>(currentTick), snap.runningThreadId);
+            for (const EeThreadSnapshot &t : snap.threads)
+            {
+                if (t.pc == 0u && t.ra == 0u)
+                    continue;
+                std::fprintf(stderr,
+                             "[pc-watch] tid=%d st=%d pc=0x%x ra=0x%x sp=0x%x wait=%d wid=%d basepc=0x%x\n",
+                             t.id, static_cast<int>(t.status), t.pc, t.ra, t.sp,
+                             static_cast<int>(t.waitReason), t.waitId, t.basePc);
+            }
+        }
+    }
+
     const bool needsLatch = !s_hasLatchedInitialFrame || currentTick != s_lastPresentationTick;
     if (needsLatch)
     {
@@ -2773,10 +2800,11 @@ void PS2Runtime::Store32(uint8_t *rdram, R5900Context *ctx, uint32_t vaddr, uint
 {
     static const bool s_ipuPcLog = std::getenv("PS2X_IPU_PC_LOG") != nullptr;
     if (s_ipuPcLog &&
-        ((vaddr >= 0x10002000u && vaddr < 0x10002040u) || vaddr == 0x10007010u))
+        ((vaddr >= 0x10002000u && vaddr < 0x10002040u) || vaddr == 0x10007010u ||
+         (vaddr >= 0x1000B000u && vaddr < 0x1000B040u)))
     {
         static uint32_t s_trace = 0u;
-        if (s_trace++ < 200u)
+        if (s_trace++ < 400u)
         {
             std::fprintf(stderr, "[ipu-pc] store32 addr=0x%x value=0x%x pc=0x%x ra=0x%x\n",
                          vaddr, value, ctx ? ctx->pc : 0u, ctx ? GPR_U32(ctx, 31) : 0u);

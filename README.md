@@ -62,7 +62,7 @@ O que já está visível nessas telas:
 | Memory card | ✅ | fluxo completo, `result=0x3` |
 | GS raster / framebuffer | ✅ | fundos, geometria e composição corretos |
 | Texturas PSMT4/PSMT8 + CLUT | 🟡 | fontes ilegíveis; sampler/CLUT em análise |
-| Vídeo de introdução (PSS/IPU) | 🟡 | IPU decodifica, mas a saída não é drenada; trava |
+| Vídeo de introdução (PSS/IPU) | 🟡 | IPU decodifica e o DMA drena, mas o frame não chega ao GS e o streaming para |
 | Áudio (SDRDRV/SPU2) | 🟡 | handshake do driver; reprodução ainda não validada |
 | Gameplay | ⛔ | ainda não alcançado |
 | WebAssembly | 🧱 | planejado para depois do Linux ficar jogável |
@@ -183,6 +183,8 @@ O runtime tem instrumentação por variáveis de ambiente:
 | `PS2X_CD_LOG=1` | chamadas de CDVD e streaming (`sceCdStStart`, `sceCdStRead`, pausas) |
 | `PS2X_IPU_LOG=1` | comandos enviados ao IPU e tamanho das filas |
 | `PS2X_IPU_PC_LOG=1` | PC/RA de cada acesso aos registradores e ao FIFO do IPU |
+| `PS2X_IPU_DMA_LOG=1` | armamento e serviço dos canais `toIPU`/`fromIPU`, com MADR/QWC e bytes na saída |
+| `PS2X_PC_WATCH=1` | PC/RA/SP de cada thread EE a cada 2 vblanks (útil quando o GS fica idle) |
 | `PS2X_SEMA_LOG=1` | criação, sinal e espera de semáforos |
 | `PS2X_PERF_LOG=1` | estatísticas de performance |
 | `PS2X_GS_STATS=1` | estatísticas do backend gráfico |
@@ -212,7 +214,9 @@ Os glifos aparecem deslocados/ruidosos, mas o layout está correto. O suspeito �
 
 ### Introdução em PSS/IPU
 
-O player do jogo (`0x13257C` / `0x1322D8`) inicia o streaming, lê cerca de 960 KB e para. O IPU recebe `FDEC`/`BDEC`/`VDEC` e produz saída (`BDEC` gera 768 bytes), mas o jogo nunca lê o `OUT_FIFO` em `0x10007000` nem arma o DMA `fromIPU`. Ele fica pollando `0x10002000` e vê `BUSY` setado (`0x8000000000000000`). O próximo passo é entender por que o caminho de consumo não é acionado e drenar a saída corretamente.
+O player do jogo (`0x13257C` / `0x1322D8`) inicia o streaming do `WE10_OP.PSS`, e o IPU executa `FDEC`/`BDEC`/`VDEC` normalmente. O DMA `fromIPU` **está armado** por `title_sub_008CEA28` (MADR `0x80001800` / `0x80003300`, QWC `0x30`) e o runtime drena 768 bytes por macrobloco quando a saída aparece — ou seja, o decode e a transferência funcionam.
+
+O bloqueio atual é outro: depois de ~960 KB (15 chamadas de `sceCdStRead`, último LBN `0x21DA78`) o jogo não pede o próximo bloco, o GS para de receber pacotes GIF (`gif=0 prim=0 draw=0`) e a tela fica preta, mesmo com o decoder ainda ativo. O próximo passo é descobrir por que o frame decodificado não é submetido ao GS e por que o streaming não emite a 16ª leitura.
 
 ### Áudio
 
@@ -233,7 +237,7 @@ Ainda não chegamos ao loop de uma partida. Depende de fechar texturas, introdu�
 - [x] Memory card
 - [x] GS rasterizando fundos e geometria
 - [ ] Corrigir PSMT4/PSMT8 + CLUT (fontes/HUD)
-- [ ] Drenar IPU `OUT_FIFO`/`fromIPU` e destravar a introdução
+- [ ] Fazer o frame decodificado pelo IPU chegar ao GS e retomar o streaming do PSS
 - [ ] Áudio SDRDRV/SPU2
 - [ ] Chegar ao gameplay e validar uma partida
 - [ ] Build WebAssembly com Emscripten
